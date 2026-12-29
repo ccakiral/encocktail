@@ -1,2 +1,0 @@
-// Google Apps Script entegrasyonuna ait tüm form gönderme ve modal yönetimi mantığı kaldırıldığı için bu dosya boşaltılmıştır.
-// Gerekli galeri yükleme mantığı (yukleVeGaleriBaslat) index.html'deki inline script bloğunda tutulmuştur.

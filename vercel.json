@@ -1,0 +1,12 @@
+{
+  "framework": null,
+  "outputDirectory": "web",
+  "redirects": [
+    { "source": "/kokteyl_atolye.html", "destination": "/#atolye", "permanent": true },
+    { "source": "/kokteyl_bar.html", "destination": "/#bar", "permanent": true },
+    { "source": "/atolye_teklif.html", "destination": "/#iletisim", "permanent": true },
+    { "source": "/teklif_hesaplama.html", "destination": "/#iletisim", "permanent": true },
+    { "source": "/success.html", "destination": "/", "permanent": true },
+    { "source": "/tesekkurler.html", "destination": "/", "permanent": true }
+  ]
+}
