@@ -3,7 +3,14 @@
 <head>
 <meta charset="UTF-8">
 <script>if(location.pathname==="/panel")location.replace("/panel/")</script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1A1A1A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tezgâh">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="tezgah.webmanifest">
+<link rel="apple-touch-icon" href="simge-180.png">
 <meta name="robots" content="noindex">
 <title>ENcocktail tezgâh</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='76 90 330 330'%3E%3Crect x='76' y='90' width='330' height='330' rx='70' fill='%23C2EF60'/%3E%3Cpath fill='%231A1A1A' fill-rule='evenodd' d='M157 188H250L318 285V188H345V333H318L251 237V298H223V273H184V306H226V333H157ZM184 214V247H223V214Z'/%3E%3C/svg%3E">
@@ -103,16 +110,22 @@
 <header class="ust">
   <span class="ust-logo" id="ust-logo"></span>
   <h1>Tezgâh</h1>
-  <nav class="bolum" id="bolum" aria-label="Bölümler"><button type="button" data-b="ajanda">Ajanda</button><button type="button" data-b="is">İş</button><button type="button" data-b="kasa">Kasa</button><button type="button" data-b="hesapla">Hesaplayıcı</button></nav>
+  <nav class="bolum" id="bolum" aria-label="Bölümler"><button type="button" data-b="ajanda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.5h16V20H4zM4 11h16M8 3.5v5M16 3.5v5"/></svg>Ajanda</button><button type="button" data-b="is"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16L12 13zM12 13v7M7.5 20.5h9M7 7.7h10"/></svg>İş</button><button type="button" data-b="kasa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5h17v12h-17zM3.5 7.5 15 3.8v3.7M20.500 11.500H15v4h5.500"/></svg>Kasa</button><button type="button" data-b="hesapla"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.500 3.500v6L4.500 19q-.5 1.500 1 1.500h13q1.500 0 1-1.500l-5-9.500v-6M8 3.500h8M7.400 14h9.200"/></svg>Hesaplayıcı</button></nav>
   <label class="is-sec yalniz-is"><span class="gizli">Kayıtlı işler</span><select id="is-sec"></select></label>
-  <button type="button" id="yeni" class="yalniz-is">Yeni iş</button>
-  <button type="button" id="kopyala" class="yalniz-is">Çoğalt</button>
-  <button type="button" id="sil" class="yalniz-is">Sil</button>
+  <!-- dar ekranda işin üç adımı, geniş ekranda görünmez -->
+  <nav class="adim yalniz-is" id="adim" aria-label="İşin adımları"><button type="button" data-p="bilgi">Bilgiler<span class="birlik">&nbsp;ve kokteyller</span></button><button type="button" data-p="kok">Kokteyller<b id="adim-say"></b></button><button type="button" data-p="cikti">Çıktılar</button></nav>
+  <button type="button" id="yeni" class="yalniz-is"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Yeni iş</span></button>
   <span class="bosluk"></span>
   <span id="bulut" role="status"></span>
-  <button type="button" id="yedek">Yedek indir</button>
-  <label class="dugme">Yedek yükle<input type="file" id="yukle" accept="application/json" class="gizli"></label>
-  <button type="button" id="cikis" hidden>Çıkış</button>
+  <button type="button" id="ust-ac" aria-expanded="false" aria-controls="ust-menu" aria-label="Diğer işlemler"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+  <div class="ust-menu" id="ust-menu">
+    <button type="button" id="kopyala" class="yalniz-is">Çoğalt</button>
+    <button type="button" id="sil" class="yalniz-is">Sil</button>
+    <button type="button" id="yedek">Yedek indir</button>
+    <label class="dugme">Yedek yükle<input type="file" id="yukle" accept="application/json" class="gizli"></label>
+    <button type="button" id="kur" hidden>Ana ekrana ekle</button>
+    <button type="button" id="cikis" hidden>Çıkış</button>
+  </div>
 </header>
 <form id="giris" class="giris" autocomplete="on"><h2>Giriş</h2>
   <label>Adınız<input name="ad" required maxlength="40" autocomplete="username"></label>
@@ -126,6 +139,7 @@
 <main id="hesapla" class="gorunum"></main>
 <div class="govde">
   <form class="sol" id="form" autocomplete="off">
+    <div class="p-bilgi">
     <fieldset class="tip"><legend class="gizli">İşin türü</legend>
       <label><input type="radio" name="tip" value="acik"><span>Açık atölye</span></label>
       <label><input type="radio" name="tip" value="ozel"><span>Özel atölye</span></label>
@@ -143,6 +157,9 @@
       <label class="tam">Yer<input name="yer" placeholder="Mekân ya da semt"></label>
       <label class="tam">Kendimize not<textarea name="not" rows="2" maxlength="1200"></textarea></label>
     </div>
+    <button type="button" class="koyu ileri" data-p="kok">Kokteylleri seç</button>
+    </div>
+    <div class="p-kok">
     <div class="kok-bas"><h2>Kokteyller</h2><output id="kac"></output></div>
     <div class="arama"><label><span class="gizli">Ad ya da malzeme ara</span><input type="search" id="ara" placeholder="Ad ya da malzeme ara"></label><label><span class="gizli">Ana içki</span><select id="baz"></select></label></div>
     <div class="suz" role="group" aria-label="Süzgeç" id="suz"></div>
@@ -150,6 +167,7 @@
     <p class="tadim" id="tadim"></p>
     <div class="kokteyller" id="kokteyller"></div>
     <p id="kok-yok" hidden>Buna uyan tarif yok. Süzgeci gevşetin ya da kendi tarifinizi ekleyin.</p>
+    </div>
   </form>
   <main class="sag">
     <nav class="sekmeler" id="sekmeler" aria-label="Çıktılar">
@@ -159,7 +177,9 @@
     <div class="masa" id="masa"></div>
   </main>
 </div>
+<button type="button" id="tam-kapat" hidden>Kapat</button>
 <dialog id="tarif-d" aria-label="Tarif düzenle"></dialog>
+<dialog id="kur-d" aria-label="Ana ekrana ekle"><h2>Ana ekrana ekle</h2><div id="kur-yazi"></div><form method="dialog"><button class="koyu">Tamam</button></form></dialog>
 <p id="durum" role="status"></p>
 <div id="baski"></div>
 <!-- ortak kayıt adresi: tezgah.gs yayınlanınca çıkan /exec bağlantısı. Boşken panel yalnız bu cihazda çalışır. -->

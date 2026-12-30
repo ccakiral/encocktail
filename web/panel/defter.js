@@ -14,7 +14,7 @@ const DEFTER = P => {
   function satir(i) {
     const p = para(i), d = i.tarih && gun(i.tarih), bilgi = [TIP[i.tip], d && i.saat ? i.saat.replace(':', '.') : '', i.yer, i.kisi && i.kisi + ' kişi', i.tip !== 'acik' && i.baslik && i.musteri].filter(Boolean).map(kacis).join(', ');
     return `<article class="ajs t-${i.tip} d-${i.durum}" data-id="${i.id}"><div class="gunu">${d ? `<b>${d.getDate()}</b>${tarihYaz(d, { month: 'short' })}<small>${tarihYaz(d, { weekday: 'long' })}</small>` : '<small>Tarih yok</small>'}</div>
-      <div class="ne"><button type="button" class="yazi" data-d="ac">${kacis(P.isAdi(i))}</button><p>${bilgi}</p>${i.iletisim ? `<p>${kacis(i.iletisim)}</p>` : ''}${i.not ? `<p class="not">${kacis(i.not)}</p>` : ''}</div>
+      <div class="ne"><button type="button" class="yazi" data-d="ac">${kacis(P.isAdi(i))}</button><p>${bilgi}</p>${i.iletisim ? `<p class="ilet">${P.iletisimHtml(i.iletisim)}</p>` : ''}${i.not ? `<p class="not">${kacis(i.not)}</p>` : ''}</div>
       <div class="tutar">${p.eksik ? 'Fiyat yazılmadı' : `<b>${tl(p.top)}</b>${p.al ? `<span>${tl(p.al)} alındı</span>` : ''}<span>${p.kal ? tl(p.kal) + ' kaldı' : 'Tamamı alındı'}</span>`}</div>
       <label><span class="gizli">Durum</span><select data-d="durum">${Object.entries(DURUM).map(([k, a]) => `<option value="${k}"${k === i.durum ? ' selected' : ''}>${a}</option>`).join('')}</select></label>
       <button type="button" data-d="odeme">Ödeme ekle</button></article>`;
@@ -54,7 +54,7 @@ const DEFTER = P => {
     form ??= yeniKasa(); const l = donem(), y4 = ay.slice(0, 4), g = topla(l, 'atolye', 'gelir'), c = topla(l, 'atolye', 'gider'), G = topla(l, '20b', 'gelir'), C = topla(l, '20b', 'gider'), kes = G * KESINTI, net = g - c + G - kes - C;
     const yilG = topla(P.D.kasa.filter(k => k.tarih.startsWith(y4)), '20b', 'gelir'), s = SINIR[y4], isler = P.D.isler.filter(i => !P.bosIs(i));
     const sec = (ad, et, o) => `<label>${et}<select name="${ad}">${o.map(([v, a]) => `<option value="${kacis(v)}"${form[ad] === v ? ' selected' : ''}>${kacis(a)}</option>`).join('')}</select></label>`, kay = (a, v, x = '') => `<div class="${x}"><dt>${a}</dt><dd>${tl(v)}</dd></div>`;
-    $('#kasa').innerHTML = `<div class="gor-bas"><h2>Kasa</h2><div class="ayla"><button type="button" data-k="geri" aria-label="Önceki">‹</button><b>${yil ? y4 : tarihYaz(gun(ay + '-01'), { month: 'long', year: 'numeric' })}</b><button type="button" data-k="ileri" aria-label="Sonraki">›</button><button type="button" data-k="yil" aria-pressed="${yil}">Yılın tamamı</button></div><button type="button" data-k="csv">Tabloyu indir</button></div>
+    $('#kasa').innerHTML = `<div class="gor-bas"><h2>Kasa</h2><div class="ayla"><button type="button" data-k="geri" aria-label="Önceki">‹</button><b>${yil ? y4 : tarihYaz(gun(ay + '-01'), { month: 'long', year: 'numeric' })}</b><button type="button" data-k="ileri" aria-label="Sonraki">›</button><button type="button" data-k="yil" aria-pressed="${yil}">Yılın tamamı</button></div><button type="button" class="koyu yalniz-dar" data-k="ekle">Para ekle</button><button type="button" data-k="csv">Tabloyu indir</button></div>
       <div class="kutular2"><section class="k-atolye"><h3>Atölye ve bar</h3><dl>${kay('Gelir', g)}${kay('Gider', c)}${kay('Kalan', g - c, 'son')}</dl></section>
       <section class="k-20b"><h3>20/B hesabı</h3><dl>${kay('Gelir', G)}${kay('Banka kesintisi, %15', kes)}${C ? kay('Gider', C) : ''}${kay('Kalan', G - kes - C, 'son')}</dl>${s ? `<p>${y4} içinde ${tl(yilG)} oldu, yıllık sınır ${tl(s)}.</p>` : yilG ? `<p>${y4} içinde ${tl(yilG)} oldu.</p>` : ''}</section>
       <section class="k-top"><h3>İkisi birden</h3><p class="dv2">${tl(net)}</p><p>Bu ${yil ? 'yıl' : 'ay'} girenden çıkan düşünce kalan. ${g - c > 0 ? 'Atölye ve bar kazancının vergisi henüz düşülmedi.' : ''}</p></section></div>
@@ -62,7 +62,7 @@ const DEFTER = P => {
         <label>Tutar (TL)<input type="number" name="tutar" min="0" step="any" required inputmode="decimal" value="${kacis(form.tutar)}"></label><label>Tarih<input type="date" name="tarih" required value="${kacis(form.tarih)}"></label>
         ${sec('kutu', 'Hangi hesap', Object.entries(KUTU))}${sec('tur', 'Ne için', TUR[form.yon].map(x => [x, x]))}${sec('is', 'Hangi iş', [['', 'Bir işe bağlı değil'], ...isler.map(i => [i.id, P.isAdi(i)])])}<label class="tam">Not<input name="ad" maxlength="140" value="${kacis(form.ad)}" placeholder="Kimden, ne için"></label>
         <p class="uyari" id="kasa-uyari">${uyari()}</p><div class="dugmeler"><button type="submit" class="koyu">${form.id ? 'Düzelt' : 'Ekle'}</button>${form.id ? '<button type="button" data-k="vazgec">Vazgeç</button><button type="button" data-k="sil">Sil</button>' : ''}</div></form>
-      <div class="kasa-liste">${l.length ? `<table><thead><tr><th>Tarih</th><th>Ne için</th><th>Hesap</th><th class="sag-y">Tutar</th></tr></thead><tbody>${l.map(k => { const i = P.D.isler.find(x => x.id === k.is); return `<tr class="${k.yon}"><td>${tarihYaz(gun(k.tarih), { day: 'numeric', month: 'short' })}</td><td><button type="button" class="yazi" data-k="duzelt" data-id="${k.id}">${kacis(k.tur)}</button>${k.ad || i ? `<small>${[k.ad, i && P.isAdi(i)].filter(Boolean).map(kacis).join(', ')}</small>` : ''}</td><td>${KUTU[k.kutu]}</td><td class="sag-y">${k.yon === 'gider' ? '−' : '+'}${tl(sayi(k.tutar))}</td></tr>`; }).join('')}</tbody></table>` : `<p class="bos-not">${yil ? 'Bu yıl' : 'Bu ay'} için kayıt yok.</p>`}</div></div>`;
+      <div class="kasa-liste">${l.length ? `<table><thead><tr><th>Tarih</th><th>Ne için</th><th>Hesap</th><th class="sag-y">Tutar</th></tr></thead><tbody>${l.map(k => { const i = P.D.isler.find(x => x.id === k.is); return `<tr class="${k.yon}"><td class="k-tar">${tarihYaz(gun(k.tarih), { day: 'numeric', month: 'short' })}</td><td><button type="button" class="yazi" data-k="duzelt" data-id="${k.id}">${kacis(k.tur)}</button>${k.ad || i ? `<small>${[k.ad, i && P.isAdi(i)].filter(Boolean).map(kacis).join(', ')}</small>` : ''}</td><td class="k-kutu">${KUTU[k.kutu]}</td><td class="sag-y">${k.yon === 'gider' ? '−' : '+'}${tl(sayi(k.tutar))}</td></tr>`; }).join('')}</tbody></table>` : `<p class="bos-not">${yil ? 'Bu yıl' : 'Bu ay'} için kayıt yok.</p>`}</div></div>`;
   }
   const aya = n => { const [y, a] = ay.split('-').map(Number), d = new Date(y, a - 1 + n, 1, 12); ay = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0'); };
   $('#kasa').addEventListener('input', e => {
@@ -83,6 +83,7 @@ const DEFTER = P => {
       case 'ileri': aya(yil ? 12 : 1); return kasa();
       case 'yil': yil = !yil; return kasa();
       case 'duzelt': form = { ...P.D.kasa.find(k => k.id === b.dataset.id) }; kasa(); return $('#kasa [name=tutar]').focus();
+      case 'ekle': $('#kasa-form').scrollIntoView({ block: 'start' }); return $('#kasa [name=tutar]').focus({ preventScroll: true });
       case 'vazgec': form = null; return kasa();
       case 'sil': if (!confirm('Bu kayıt silinsin mi?')) return; P.D.kasa = P.D.kasa.filter(k => k.id !== form.id); P.sildi('kasa:' + form.id); form = null; P.kaydet(); return kasa();
       case 'csv': {
@@ -123,7 +124,8 @@ const DEFTER = P => {
     const bosMu = !M.kisi, p = M.gelir && acik ? M.h.toplam : M.oneri, birim = M.kisi ? M.malz / M.kisi : 0;
     const gel = acik && M.kisi > 2 && p ? [...new Set([.5, .75, 1].map(o => Math.max(1, Math.round(M.kisi * o))))].map(n => { const k = n * p - M.sabit - n * birim; return `<li>${n} kişi gelirse <b class="${k < 0 ? 'eksi' : ''}">${k < 0 ? '−' : ''}${tl(Math.abs(k))}</b> ${k < 0 ? 'cebinizden çıkar' : 'kalır'}</li>`; }).join('') : '';
     const baz = p > birim ? Math.ceil(M.sabit / (p - birim) - 1e-9) : 0;
-    $('#mal-s').innerHTML = bosMu ? '<h3>Kaç kişi?</h3><p>Soldan kişi sayısını yazın, hesap burada çıkar.</p>' : `<h3>${M.eksik.length || !M.emek ? 'Şimdilik, ' : ''}${bar ? (M.eksik.length || !M.emek ? 'en' : 'En') + ' az istemeniz gereken' : (M.eksik.length || !M.emek ? 'kişi' : 'Kişi') + ' başı en az'}</h3><p class="dv2">${M.eksik.length && !M.top ? '…' : tl(M.oneri)}</p>
+    $('.mal-ozet').innerHTML = bosMu ? '<span>Kişi sayısı yazılmadı</span>' : `<span>${bar ? 'En az istenecek' : 'Kişi başı en az'}${M.eksik.length || !M.emek ? ', şimdilik' : ''}</span><b>${M.eksik.length && !M.top ? '…' : tl(M.oneri)}</b>`;
+    $('#mal-s').innerHTML = bosMu ? '<h3>Kaç kişi?</h3><p>Kişi sayısını yazın, hesap burada çıkar.</p>' : `<h3>${M.eksik.length || !M.emek ? 'Şimdilik, ' : ''}${bar ? (M.eksik.length || !M.emek ? 'en' : 'En') + ' az istemeniz gereken' : (M.eksik.length || !M.emek ? 'kişi' : 'Kişi') + ' başı en az'}</h3><p class="dv2">${M.eksik.length && !M.top ? '…' : tl(M.oneri)}</p>
       ${M.eksik.length ? `<p class="uyari">${M.eksik.length} malzemenin fiyatı boş. Sarı kutuları doldurunca rakam yükselir.</p>` : ''}${!M.emek ? '<p class="uyari">Emeğiniz hesapta yok. Hazırlık ve toplama saatini de katın.</p>' : ''}${M.kar ? '' : '<p>Kâr yazmadınız, bu rakam yalnız masrafı karşılar.</p>'}
       <dl>${d(bar ? 'Karışım ve malzeme' : 'Malzeme', tl(M.malz))}${d('Emek', tl(M.emek))}${d('Diğer masraf', tl(M.masraf))}${d('Toplam masraf', tl(M.top), 'son')}${bar ? '' : d('Kişi başı masraf', tl(M.top / M.kisi))}</dl>
       ${M.gelir ? `<h3>Şimdiki fiyatınızla</h3><dl>${d(acik ? `${M.kisi} kişi × ${tl(M.h.toplam)}` : 'Teklif toplamı', tl(M.gelir))}${d('Masraftan sonra kalan', (M.gelir < M.top ? '−' : '') + tl(Math.abs(M.gelir - M.top)), 'son' + (M.gelir < M.top ? ' eksi' : ''))}</dl>` : ''}
@@ -136,7 +138,7 @@ const DEFTER = P => {
       <div class="supler">${P.supKutu()}</div>
       ${M.l.length && M.kisi ? `<table id="mal-t"><thead><tr><th>Malzeme</th><th>Gereken</th><th>Birim fiyat (TL)</th><th class="sag-y">Tutar</th></tr></thead><tbody>${M.l.map((x, n) => `<tr><td>${x.ad}${[x.not, x.kay].filter(Boolean).map(a => `<small>${a}</small>`).join('')}</td><td>${x.mik}</td><td><label><input type="number" min="0" step="any" inputmode="decimal" data-mf="${kacis(x.an || x.ad)}" value="${x.kendi ?? ''}" placeholder="${x.hz || ''}" aria-label="${x.ad}, ${x.bir} fiyatı"><span>/ ${x.bir}</span></label></td><td class="sag-y" data-n="${n}"></td></tr>`).join('')}</tbody></table>` : '<p class="bos-not">Kokteyl seçip kişi sayısını yazınca malzemeler sıralanır.</p>'}
       ${bar ? '' : `<label class="kutucuk"><input type="checkbox" data-mal="tam"${m.tam !== false ? ' checked' : ''}>Şişeleri tam say, artan içki sonraki işe kalır</label>`}${M.kucuk.length ? `<p>Hesaba girmeyenler: ${M.kucuk.join(', ')}.</p>` : ''}</section>
-      <section><h2>Emek</h2><div class="dort">${g('ekip', 'Kaç kişi çalışıyor')}${g('saat', 'Kişi başı saat', 'Hazırlık dahil')}${g('ucret', 'Saat ücreti (TL)')}</div><h2>Diğer masraflar</h2><div class="dort">${MAS.map(([k, a]) => g(k, a + ' (TL)')).join('')}</div><h2>Kâr</h2><div class="dort">${g('kar', 'Bu işten kalsın (TL)')}</div></section></div><aside class="mal-s" id="mal-s" aria-live="polite"></aside>`;
+      <section><h2>Emek</h2><div class="dort">${g('ekip', 'Kaç kişi çalışıyor')}${g('saat', 'Kişi başı saat', 'Hazırlık dahil')}${g('ucret', 'Saat ücreti (TL)')}</div><h2>Diğer masraflar</h2><div class="dort">${MAS.map(([k, a]) => g(k, a + ' (TL)')).join('')}</div><h2>Kâr</h2><div class="dort">${g('kar', 'Bu işten kalsın (TL)')}</div></section><button type="button" class="mal-ozet" data-m="ozet"></button></div><aside class="mal-s" id="mal-s" aria-live="polite"></aside>`;
   }
   $('#masa').addEventListener('input', e => {
     const d = e.target.dataset, v = e.target.type === 'checkbox' ? e.target.checked : e.target.value === '' ? '' : Math.max(0, +e.target.value);
@@ -144,7 +146,7 @@ const DEFTER = P => {
     e.target.closest('td')?.classList.toggle('bos-f', !v && !e.target.placeholder); sonuc(); P.sonra();
   });
   $('#masa').addEventListener('click', e => {
-    if (e.target.dataset.m !== 'kullan') return; const M = maliyet(), k = P.is.tip === 'acik' ? 'bilet' : 'atKisi';
+    if (e.target.closest('.mal-ozet')) return $('#mal-s').scrollIntoView({ block: 'start', behavior: 'smooth' }); if (e.target.dataset.m !== 'kullan') return; const M = maliyet(), k = P.is.tip === 'acik' ? 'bilet' : 'atKisi';
     P.is.f[k] = P.D.f[k] = M.oneri; P.kaydet(); sonuc(); duyur(`Kişi başı ${tl(M.oneri)} teklife yazıldı`);
   });
   const fiyat = () => { sonuc(); $$('#mal-t [data-mf]').forEach(i => i.closest('td').classList.toggle('bos-f', !i.value && !i.placeholder)); };
@@ -181,7 +183,7 @@ const DEFTER = P => {
   function tarifAc(id) {
     const t = P.D.tarif.find(x => x.id === id);
     td = t ? structuredClone(t) : { id: kod('t'), ad: '', baz: 'Votka', zemin: 'lime', bardak: 'coupe', sivi: [['#F2C14E', 1]], sus: [], olcu: [], yap: [], soz: '' };
-    tarifCiz(); dlg.showModal(); $('[name=ad]', dlg).focus();
+    tarifCiz(); dlg.showModal(); if (matchMedia('(pointer:coarse)').matches) dlg.focus(); else $('[name=ad]', dlg).focus(); dlg.scrollTop = 0;
   }
   dlg.addEventListener('input', e => {
     const f = e.target.form, n = e.target.name, v = e.target.value;
