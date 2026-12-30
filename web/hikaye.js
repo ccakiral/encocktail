@@ -162,12 +162,13 @@
   }
 
   const HIKAYE = { atolye: { ciz: atolye, ilk: 0, bit: [4.4, 9.6, 14.2, 19] }, bar: { ciz: bar, ilk: .5, bit: [4, 9.4, 14, 19.6] } };
+  /* sahnenin sabit durduğu kaydırma aralığı: başı ve boyu. Telefonda adres çubuğu açılıp kapanınca değişmez */
+  const aralik = h => [scrollY + h.e.getBoundingClientRect().top - ustSerit.offsetHeight, h.e.offsetHeight - h.sahne.offsetHeight];
   const liste = [...document.querySelectorAll('[data-hikaye]')].map(e => {
-    const h = { e, ...HIKAYE[e.dataset.hikaye], T: -1, son: -1, sonIl: '', cetvel: e.querySelector('.cetvel'), dugme: [...e.querySelectorAll('.cetvel button')], adim: [...e.querySelectorAll('.adim')] };
+    const h = { e, ...HIKAYE[e.dataset.hikaye], T: -1, son: -1, sonIl: '', sahne: e.querySelector('.hikaye-ic'), cetvel: e.querySelector('.cetvel'), dugme: [...e.querySelectorAll('.cetvel button')], adim: [...e.querySelectorAll('.adim')] };
     h.dugme.forEach((b, i) => b.addEventListener('click', () => {
-      const r = e.getBoundingClientRect();
-      const ust = ustSerit.offsetHeight;
-      scrollTo({ top: scrollY + r.top - ust + (r.height - innerHeight + ust) * (i + .94) / h.bit.length });
+      const [bas, boy] = aralik(h);
+      scrollTo({ top: bas + boy * (i + .94) / h.bit.length });
     }));
     return h;
   });
@@ -181,11 +182,12 @@
   const ustSerit = document.querySelector('.ust');
   const PAY = .84; /* adımın bu kadarı çizim, kalanı bitmiş hâlin payı */
   window.hikayeler = (dt, durgun) => {
-    const ust = ustSerit.offsetHeight, vh = innerHeight;
+    const vh = innerHeight;
+    if (savrulma && ++sessiz > 24) savrulma = false; /* sayfa 24 karedir durgun: savrulma bitti */
     for (const h of liste) {
       const r = h.e.getBoundingClientRect(), n = h.bit.length, disarida = r.top >= vh || r.bottom <= 0;
       /* sahne üst şeridin altına oturunca 0, sahneden çıkarken 1 */
-      const p = sinir((ust - r.top) / (r.height - vh + ust), 0, 1) * n, i = Math.min(n - 1, Math.floor(p));
+      const [yer, boy] = aralik(h), p = sinir((scrollY - yer) / boy, 0, 1) * n, i = Math.min(n - 1, Math.floor(p));
       const bas = i ? h.bit[i - 1] : h.ilk, hedef = durgun ? h.bit[i] : kar(bas, h.bit[i], ara(p - i, 0, PAY));
       /* fare tekerleğinin basamaklarını yumuşatır, kaydırma durunca çizim de hemen durur */
       const fark = hedef - h.T;
@@ -199,4 +201,63 @@
       h.ciz(T, durgun ? 0 : T);
     }
   };
+
+  /* ---------- telefon: çizimi parmak sürer ----------
+     Sahnede başlayan dokunuşta sayfayı biz kaydırırız, parmak kalkınca savrulmaz.
+     Yukarıdan savrularak gelen sayfa da sahnenin başında durur. */
+  const azHareket = matchMedia('(prefers-reduced-motion: reduce)');
+  const git = y => scrollTo({ top: y, behavior: 'instant' });
+  const HIZ = 1.5, GERI = 2.2; /* sahne sabitken parmağın 1 pikseli kaç piksel kaydırır */
+  let tut = null, kayis = 0, kacti = false; /* kacti: dokunuşu tarayıcı devraldı */
+  const icinde = (h, y) => { const [b, u] = aralik(h); return y >= b && y <= b + u; };
+  for (const h of liste) {
+    h.sahne.addEventListener('touchstart', e => {
+      cancelAnimationFrame(kayis);
+      tut = e.touches.length === 1 && !azHareket.matches && !(window.visualViewport?.scale > 1.02) ? { y: e.touches[0].clientY, kay: scrollY, v: 0, t: e.timeStamp } : null;
+    }, { passive: true });
+    h.sahne.addEventListener('touchmove', e => {
+      if (!tut || e.touches.length !== 1 || !e.cancelable) { if (e.touches.length === 1) kacti = true; tut = null; return; }
+      e.preventDefault();
+      const y = e.touches[0].clientY, d = tut.y - y, dt = Math.max(1, e.timeStamp - tut.t);
+      const adim = d * (icinde(h, tut.kay) ? d > 0 ? HIZ : GERI : 1);
+      tut.kay = sinir(tut.kay + adim, 0, document.documentElement.scrollHeight - innerHeight);
+      tut.v = tut.v * .4 + d / dt * .6; tut.y = y; tut.t = e.timeStamp;
+      git(tut.kay);
+    }, { passive: false });
+    const birak = e => {
+      if (!tut) return;
+      const { kay, v, t } = tut; tut = null;
+      if (e.type === 'touchcancel' || e.timeStamp - t > 80 || Math.abs(v) < .15) return;
+      /* sahne sabitken çok kısa bir süzülme, sahneden çıkarken olağan kayma */
+      const [b, u] = aralik(h), sabit = icinde(h, kay);
+      let yol = sabit ? sinir(v * 40, -60, 60) : sinir(v * 320, -700, 700);
+      if (!sabit && kay < b && yol > 0) yol = Math.min(yol, b - kay);
+      if (!sabit && kay > b + u && yol < 0) yol = Math.max(yol, b + u - kay);
+      const bas = performance.now(), sure = sabit ? 180 : 650;
+      (function suz(ms) { const k = sinir((ms - bas) / sure, 0, 1); git(kay + yol * cik(k)); if (k < 1) kayis = requestAnimationFrame(suz); })(bas);
+    };
+    h.sahne.addEventListener('touchend', birak); h.sahne.addEventListener('touchcancel', birak);
+  }
+
+  /* sahnenin dışında başlayan savrulma */
+  let savrulma = false, parmak = false, onceki = 0, sessiz = 0;
+  const kok = document.documentElement;
+  addEventListener('touchstart', e => { parmak = true; savrulma = kacti = false; onceki = scrollY; if (!e.target.closest?.('.hikaye-ic')) cancelAnimationFrame(kayis); }, { passive: true });
+  addEventListener('touchend', e => { if (e.touches.length) return; parmak = false; sessiz = 0; savrulma = (kacti || !e.target.closest?.('.hikaye-ic')) && !azHareket.matches; onceki = scrollY; }, { passive: true });
+  addEventListener('click', () => { savrulma = false; }, true); /* menü ve düğmeler serbest geçer */
+  addEventListener('scroll', () => {
+    if (!savrulma || parmak) return;
+    sessiz = 0;
+    const y = scrollY;
+    if (y > onceki) for (const h of liste) {
+      const [b] = aralik(h);
+      if (onceki <= b + 1 && y > b + 1 || icinde(h, onceki)) {
+        const dur = Math.max(onceki, b);
+        /* kaydırmayı bir an kapatmak tarayıcının savrulmasını keser */
+        kok.style.overflow = 'hidden'; git(dur); setTimeout(() => { kok.style.overflow = ''; }, 60);
+        onceki = dur; return;
+      }
+    }
+    onceki = y;
+  }, { passive: true });
 })();
