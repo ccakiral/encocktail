@@ -8,5 +8,15 @@
     { "source": "/teklif_hesaplama.html", "destination": "/#iletisim", "permanent": true },
     { "source": "/success.html", "destination": "/", "permanent": true },
     { "source": "/tesekkurler.html", "destination": "/", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/panel/:path*",
+      "headers": [
+        { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Referrer-Policy", "value": "no-referrer" }
+      ]
+    }
   ]
 }

@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<script>if(location.pathname==="/panel")location.replace("/panel/")</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>ENcocktail tezgâh</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='76 90 330 330'%3E%3Crect x='76' y='90' width='330' height='330' rx='70' fill='%23C2EF60'/%3E%3Cpath fill='%231A1A1A' fill-rule='evenodd' d='M157 188H250L318 285V188H345V333H318L251 237V298H223V273H184V306H226V333H157ZM184 214V247H223V214Z'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,400..900&family=Courier+Prime&family=Instrument+Sans:wght@400..700&display=swap">
+<link rel="stylesheet" href="panel.css">
+<style id="belge-stil">
+/* Basılan ve indirilen sayfaların stili. --b: tasarımın 1 milimetresi (A5'e göre) */
+.sayfa,.sayfa *{box-sizing:border-box;margin:0;padding:0}
+.sayfa{--b:1mm;--k:#1A1A1A;--z:#C2EF60;--y:#1A1A1A;--dev:'Anybody','Arial Black',sans-serif;--gov:'Instrument Sans',system-ui,sans-serif;position:relative;overflow:hidden;background:#FFF;color:var(--k);font:500 calc(var(--b)*3.7)/1.38 var(--gov);-webkit-print-color-adjust:exact;print-color-adjust:exact;text-align:left}
+.sayfa svg{display:block}.sayfa ul,.sayfa ol{list-style:none}
+.dv{font-family:var(--dev);font-weight:900;font-stretch:78%;line-height:.9;letter-spacing:-.01em}
+.logo{width:100%;height:100%;overflow:visible}
+
+/* tarif kartı */
+.kart,.menu{width:calc(var(--en,148mm) + var(--p,0mm)*2);height:calc(var(--boy,209.9mm) + var(--p,0mm)*2)}
+.kart{padding:var(--p,0mm);display:flex;flex-direction:column}
+.kart-ust{background:var(--z);color:var(--y);margin:calc(var(--p,0mm)*-1) calc(var(--p,0mm)*-1) 0;padding:calc(var(--p,0mm) + var(--b)*9) calc(var(--p,0mm) + var(--b)*10) 0;height:calc(var(--b)*112 + var(--p,0mm));position:relative;flex:none}
+.kart-ust .dv{font-size:calc(var(--b)*21);position:relative;z-index:1;max-width:calc(var(--b)*128)}
+.kart-ust .soz{position:absolute;left:calc(var(--p,0mm) + var(--b)*10);bottom:calc(var(--b)*8);width:calc(var(--b)*40);font-weight:600;font-size:calc(var(--b)*4);line-height:1.3}
+.kart-ust .ciz{position:absolute;right:calc(var(--p,0mm) + var(--b)*4);bottom:calc(var(--b)*2);width:calc(var(--b)*86)}
+.kart-ust.uzunad .ciz{width:calc(var(--b)*74)}
+.kart-alt{flex:1;display:grid;grid-template-columns:1.08fr 1fr;gap:calc(var(--b)*9);padding:calc(var(--b)*8) calc(var(--b)*10) calc(var(--b)*5);min-height:0;overflow:hidden;align-content:start}
+.kart h3,.menu h3{font:800 calc(var(--b)*5)/1 var(--dev);margin-bottom:calc(var(--b)*4)}
+.olcu li{margin-bottom:calc(var(--b)*2.5)}
+.olcu .ad{display:flex;gap:calc(var(--b)*1.6);align-items:baseline;font-weight:600;font-size:calc(var(--b)*3.75);line-height:1.15}
+.olcu .ad b{font:800 calc(var(--b)*4.4)/1 var(--dev);white-space:nowrap}
+.olcu .cubuk{height:calc(var(--b)*2.6);margin-top:calc(var(--b)*1);width:calc(var(--o)*100%);min-width:calc(var(--b)*2);border:calc(var(--b)*.55) solid var(--k);background:repeating-linear-gradient(90deg,transparent 0 calc(100%/var(--n) - var(--b)*.35),var(--k) calc(100%/var(--n) - var(--b)*.35) calc(100%/var(--n))),var(--c)}
+.olcu.sik li{margin-bottom:calc(var(--b)*1.5)}.olcu.sik .ad{font-size:calc(var(--b)*3.4)}.olcu.sik .ad b{font-size:calc(var(--b)*3.8)}.olcu.sik .cubuk{height:calc(var(--b)*2)}
+.yanina{margin-top:calc(var(--b)*3);font-size:calc(var(--b)*3.4);line-height:1.35}
+.yap{counter-reset:a}
+.yap li{counter-increment:a;position:relative;padding-left:calc(var(--b)*8);margin-bottom:calc(var(--b)*3.2);font-size:calc(var(--b)*3.8);line-height:1.32}
+.yap li::before{content:counter(a);position:absolute;left:0;top:calc(var(--b)*-.3);font:900 calc(var(--b)*6)/1 var(--dev)}
+.serit{height:calc(var(--b)*14 + var(--p,0mm));margin:0 calc(var(--p,0mm)*-1) calc(var(--p,0mm)*-1);padding:0 calc(var(--p,0mm) + var(--b)*10) var(--p,0mm);background:var(--k);color:#F3F5EA;display:flex;align-items:center;gap:calc(var(--b)*3.5);font-weight:600;font-size:calc(var(--b)*3.5);flex:none}
+.serit i{width:calc(var(--b)*10);height:calc(var(--b)*10);flex:none}.serit span:last-child{margin-left:auto}
+/* ön arka baskıda ön yüz */
+.on{background:var(--z);color:var(--y)}
+.on .kart-ust{height:auto;flex:1;background:none}
+.on .kart-ust .dv{font-size:calc(var(--b)*27)}
+.on .kart-ust .ciz{left:0;right:0;margin:auto;width:calc(var(--b)*138);bottom:calc(var(--b)*4)}
+.arka .kart-ust{height:auto;padding-bottom:calc(var(--b)*7)}.arka .kart-ust .dv{font-size:calc(var(--b)*14)}
+.arka .kart-alt{padding-top:calc(var(--b)*10);font-size:calc(var(--b)*4.4)}
+.arka .olcu .ad{font-size:calc(var(--b)*4.5)}.arka .olcu .ad b{font-size:calc(var(--b)*5.4)}.arka .olcu li{margin-bottom:calc(var(--b)*3.6)}.arka .olcu .cubuk{height:calc(var(--b)*3.4)}
+.arka .yap li{font-size:calc(var(--b)*4.7);margin-bottom:calc(var(--b)*5);padding-left:calc(var(--b)*9)}.arka .yap li::before{font-size:calc(var(--b)*7.4)}.arka .yanina{font-size:calc(var(--b)*4.1)}
+.arka .olcu.sik li{margin-bottom:calc(var(--b)*2.4)}.arka .olcu.sik .ad{font-size:calc(var(--b)*4)}.arka .olcu.sik .ad b{font-size:calc(var(--b)*4.6)}
+
+/* menü */
+.menu{background:var(--z);color:var(--y);padding:calc(var(--p,0mm) + var(--b)*10) calc(var(--p,0mm) + var(--b)*11) calc(var(--p,0mm) + var(--b)*8);display:flex;flex-direction:column}
+.menu .dv{font-size:calc(var(--b)*20)}
+.menu .altbas{font-weight:600;font-size:calc(var(--b)*4.2);margin-top:calc(var(--b)*3)}
+.menu .cetvel{height:calc(var(--b)*3.4);margin:calc(var(--b)*5) 0 calc(var(--b)*1);background:linear-gradient(currentColor 0 0) 0 0/100% calc(var(--b)*.7) no-repeat,repeating-linear-gradient(90deg,currentColor 0 calc(var(--b)*.5),transparent calc(var(--b)*.5) calc(var(--b)*6.27))}
+.menu ul{flex:1;display:grid;grid-auto-rows:minmax(0,1fr);min-height:0}
+.menu li{display:grid;grid-template-columns:calc(var(--b)*var(--g)) minmax(0,1fr);gap:calc(var(--b)*7);align-items:center;min-height:0}
+.menu li svg{overflow:visible;width:100%;height:100%;max-height:calc(var(--b)*var(--g)*1.25);min-height:0}
+.menu li h4{font:900 calc(var(--b)*var(--h))/1 var(--dev);font-stretch:82%}
+.menu li p{font-weight:500;font-size:calc(var(--b)*3.9);line-height:1.35;margin-top:calc(var(--b)*1.8)}
+.menu ul.iki{grid-template-columns:1fr 1fr;column-gap:calc(var(--b)*6)}.menu ul.iki li{gap:calc(var(--b)*3)}.menu ul.iki li p{font-size:calc(var(--b)*3.1)}
+.menu footer{flex:none;padding-top:calc(var(--b)*4);display:flex;align-items:center;gap:calc(var(--b)*3);font-weight:600;font-size:calc(var(--b)*3.5)}.menu footer i{width:calc(var(--b)*11);height:calc(var(--b)*11)}.menu footer span:last-child{margin-left:auto}
+
+/* post: piksel ölçülü */
+.post{width:1080px;height:var(--yuk,1350px);background:var(--z);color:var(--y);font-size:34px;--b:1px}
+.post header{height:118px;background:var(--k);color:#F3F5EA;display:flex;align-items:center;padding:0 60px;font-weight:600;font-size:32px}.post header i{width:86px;height:86px}.post header span{margin-left:auto}
+.post .kim{font:800 50px/1 var(--dev);font-stretch:118%;position:absolute;left:60px;top:calc(118px + var(--ara))}
+.post .dv{position:absolute;left:56px;top:calc(118px + var(--ara) + 66px);font-size:236px;white-space:nowrap}
+.post .bilgi{position:absolute;left:60px;top:calc(118px + var(--ara) + 330px);width:500px}
+.post .bilgi .tar{font:900 var(--tf,104px)/.92 var(--dev);font-stretch:78%}
+.post .bilgi p{font-weight:600;font-size:38px;line-height:1.32;margin-top:26px}
+.post .bilgi ul{margin-top:26px}.post .bilgi li{font:800 40px/1.24 var(--dev);font-stretch:92%}
+.post .shk{position:absolute;right:6px;top:calc(118px + var(--ara) + 262px);width:570px}
+.post.uzun .shk{width:660px;right:-10px;top:calc(118px + var(--ara) + 400px)}
+.post .su{position:absolute;left:0;bottom:0;width:1080px}
+.post .kayit{position:absolute;left:60px;right:60px;bottom:44px;display:flex;align-items:end;font-weight:600;font-size:32px;color:#1A1A1A}.post .kayit b{font:900 50px/1 var(--dev);font-stretch:88%}.post .kayit span{margin-left:auto}
+
+/* teklif, A4 */
+.kart .ciz svg{overflow:visible}
+.teklif{width:210mm;min-height:296.8mm;padding:0 16mm 12mm;font-size:3.55mm;line-height:1.42;display:flex;flex-direction:column}
+.teklif .bas{background:var(--k);color:#F3F5EA;margin:0 -16mm;padding:8mm 16mm;display:flex;align-items:center;gap:5mm}.teklif .bas i{width:19mm;height:19mm;flex:none}.teklif .bas .dv{font-size:14mm;color:#C2EF60}.teklif .bas p{margin-left:auto;text-align:right;font-weight:600}
+.teklif .kunye{display:flex;flex-wrap:wrap;gap:2mm 7mm;padding:7mm 0 5mm;justify-content:space-between}.teklif .kunye dt{font-size:3.1mm}.teklif .kunye dd{font-weight:700;font-size:4mm}
+.teklif h3{font:900 5.6mm/1 var(--dev);font-stretch:88%;margin:5mm 0 2.6mm}
+.teklif table{width:100%;border-collapse:collapse}.teklif td{padding:2mm 0;border-top:.3mm solid #1A1A1A;vertical-align:top}.teklif td:last-child{text-align:right;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.teklif td small{display:block;font-size:3.1mm}
+.teklif .top td{border-top:.9mm solid #1A1A1A;font:900 6.6mm/1.1 var(--dev);font-stretch:84%;padding-top:3mm}
+.teklif .icki{display:grid;grid-template-columns:repeat(5,1fr);gap:3mm}.teklif .icki div{background:var(--zz);padding:2mm 1mm 2.4mm;text-align:center;font:800 3.3mm/1.1 var(--dev);font-stretch:86%}.teklif .icki svg{height:23mm;width:100%;margin-bottom:1mm}
+.teklif .odeme{display:grid;grid-template-columns:1fr 1fr;gap:4mm}.teklif .odeme div{border:.6mm solid #1A1A1A;padding:3.4mm 4mm}.teklif .odeme b{display:block;font:900 7mm/1.1 var(--dev);font-stretch:84%}
+.teklif .sart li{padding-left:4.4mm;position:relative;margin-bottom:1mm}.teklif .sart li::before{content:"";position:absolute;left:0;top:1.75mm;width:2.2mm;height:.7mm;background:#1A1A1A}
+.teklif .ayak{margin-top:auto;padding-top:6mm;display:flex;justify-content:space-between;font-weight:600}
+.teklif .bos{background:#FFE36B;padding:0 1mm}
+
+.teklif.sik{font-size:3.3mm;padding-bottom:8mm}.sik .bas{padding-top:5mm;padding-bottom:5mm}.sik .kunye{padding:5mm 0 3mm}.sik h3{margin:3.6mm 0 1.8mm;font-size:5mm}.sik td{padding:1.4mm 0}.sik td small{display:inline;margin-left:2mm}.sik .icki svg{height:15mm}.sik .odeme div{padding:2.4mm 4mm}.sik .sart li{margin-bottom:.4mm}.sik .ayak{padding-top:3mm}.cizimsiz .icki svg{display:none}
+
+/* hazırlık listesi, A4 */
+.liste .kutular{columns:2;column-gap:10mm}.liste h3{margin-top:0}.liste .grup{break-inside:avoid;margin-bottom:5mm}
+.liste li{display:flex;align-items:baseline;gap:2.6mm;padding:1.5mm 0;border-top:.25mm solid #1A1A1A}.liste li::before{content:"";width:3.4mm;height:3.4mm;border:.5mm solid #1A1A1A;flex:none;align-self:center}.liste li b{margin-left:auto;white-space:nowrap;text-align:right}.liste li small{display:block;font-size:3mm;font-weight:500}
+</style>
+</head>
+<body>
+<header class="ust">
+  <span class="ust-logo" id="ust-logo"></span>
+  <h1>Tezgâh</h1>
+  <nav class="bolum" id="bolum" aria-label="Bölümler"><button type="button" data-b="ajanda">Ajanda</button><button type="button" data-b="is">İş</button><button type="button" data-b="kasa">Kasa</button><button type="button" data-b="hesapla">Hesaplayıcı</button></nav>
+  <label class="is-sec yalniz-is"><span class="gizli">Kayıtlı işler</span><select id="is-sec"></select></label>
+  <button type="button" id="yeni" class="yalniz-is">Yeni iş</button>
+  <button type="button" id="kopyala" class="yalniz-is">Çoğalt</button>
+  <button type="button" id="sil" class="yalniz-is">Sil</button>
+  <span class="bosluk"></span>
+  <span id="bulut" role="status"></span>
+  <button type="button" id="yedek">Yedek indir</button>
+  <label class="dugme">Yedek yükle<input type="file" id="yukle" accept="application/json" class="gizli"></label>
+  <button type="button" id="cikis" hidden>Çıkış</button>
+</header>
+<form id="giris" class="giris" autocomplete="on"><h2>Giriş</h2>
+  <label>Adınız<input name="ad" required maxlength="40" autocomplete="username"></label>
+  <label>Şifreniz<input type="password" name="sifre" required autocomplete="current-password"></label>
+  <label class="yeni-a">Şifreniz, bir daha<input type="password" name="sifre2" autocomplete="new-password"></label>
+  <label class="yeni-a">Davet kodu<input name="kod" autocomplete="off" autocapitalize="characters"></label>
+  <label class="kutucuk"><input type="checkbox" name="davetli">İlk kez giriyorum, davet kodum var</label>
+  <p id="giris-hata" role="alert"></p><button type="submit" class="koyu">Gir</button></form>
+<main id="ajanda" class="gorunum"></main>
+<main id="kasa" class="gorunum"></main>
+<main id="hesapla" class="gorunum"></main>
+<div class="govde">
+  <form class="sol" id="form" autocomplete="off">
+    <fieldset class="tip"><legend class="gizli">İşin türü</legend>
+      <label><input type="radio" name="tip" value="acik"><span>Açık atölye</span></label>
+      <label><input type="radio" name="tip" value="ozel"><span>Özel atölye</span></label>
+      <label><input type="radio" name="tip" value="bar"><span>Mobil bar</span></label>
+    </fieldset>
+    <div class="alanlar">
+      <label class="tam">Başlık<input name="baslik" placeholder="Ece ve Mert, Yılbaşı atölyesi"></label>
+      <label class="tam yok-acik">Müşteri<input name="musteri" placeholder="Ad ya da firma"></label>
+      <label class="tam yok-acik">Telefon, e-posta<input name="iletisim"></label>
+      <label>Tarih<input type="date" name="tarih"></label>
+      <label>Saat<input type="time" name="saat"></label>
+      <label>Kişi<input type="number" name="kisi" min="1" inputmode="numeric"></label>
+      <label>Süre (saat)<input type="number" name="sure" min="1" step="0.5" inputmode="decimal"></label>
+      <label class="durum-a">Durum<select name="durum"><option value="talep">Talep geldi</option><option value="teklif">Teklif verildi</option><option value="onay">Kesinleşti</option><option value="bitti">Bitti</option><option value="iptal">İptal</option></select></label>
+      <label class="tam">Yer<input name="yer" placeholder="Mekân ya da semt"></label>
+      <label class="tam">Kendimize not<textarea name="not" rows="2" maxlength="1200"></textarea></label>
+    </div>
+    <div class="kok-bas"><h2>Kokteyller</h2><output id="kac"></output></div>
+    <div class="arama"><label><span class="gizli">Ad ya da malzeme ara</span><input type="search" id="ara" placeholder="Ad ya da malzeme ara"></label><label><span class="gizli">Ana içki</span><select id="baz"></select></label></div>
+    <div class="suz" role="group" aria-label="Süzgeç" id="suz"></div>
+    <div class="oneri"><button type="button" id="oner">Bana 3 tane öner</button><button type="button" id="oner-geri" hidden>Öncekine dön</button><button type="button" id="tarif-ekle">Tarif ekle</button></div>
+    <p class="tadim" id="tadim"></p>
+    <div class="kokteyller" id="kokteyller"></div>
+    <p id="kok-yok" hidden>Buna uyan tarif yok. Süzgeci gevşetin ya da kendi tarifinizi ekleyin.</p>
+  </form>
+  <main class="sag">
+    <nav class="sekmeler" id="sekmeler" aria-label="Çıktılar">
+      <button type="button" data-s="kart">Tarif kartları</button><button type="button" data-s="menu">Menü</button><button type="button" data-s="post">Post</button><button type="button" data-s="teklif">Teklif</button><button type="button" data-s="liste">Hazırlık listesi</button><button type="button" data-s="fiyat">Fiyat hesabı</button>
+    </nav>
+    <div class="arac" id="arac"></div>
+    <div class="masa" id="masa"></div>
+  </main>
+</div>
+<dialog id="tarif-d" aria-label="Tarif düzenle"></dialog>
+<p id="durum" role="status"></p>
+<div id="baski"></div>
+<!-- ortak kayıt adresi: tezgah.gs yayınlanınca çıkan /exec bağlantısı. Boşken panel yalnız bu cihazda çalışır. -->
+<script>window.TEZGAH_ADRES = "https://script.google.com/macros/s/AKfycbzOVX8Y4uBnZK28B63E6UbW8xfBFLxSHqHK1iNQYJqlQgzqzI3Rsow0usvG58GHJEEm/exec";</script>
+<script src="tarifler.js"></script>
+<script src="tarifler-ek.js"></script>
+<script src="cizim.js"></script>
+<script src="bulut.js"></script>
+<script src="fiyatlar.js"></script>
+<script src="mutfak.js"></script>
+<script src="defter.js"></script>
+<script src="hesaplayici.js"></script>
+<script src="panel.js"></script>
+</body>
+</html>
