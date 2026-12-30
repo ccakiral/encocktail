@@ -1,5 +1,6 @@
 /* Adım adım çizim hikâyeleri: atölye ve mobil bar.
-   Kaydırma yalnız hangi adımda olduğumuzu söyler. Adımın çizimi video gibi kendi hızında oynar ve bitmiş hâlinde durur. */
+   Çizimin her anı kaydırma konumuna bağlıdır: kaydırınca ilerler, geri kaydırınca geri sarar, durunca durur.
+   Her adımın sonunda kısa bir pay vardır, bitmiş çizim o sırada ekranda kalır. */
 (() => {
   'use strict';
   const sinir = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -60,7 +61,7 @@
     });
     const kap = r(5.75, 6.2), bask = T > 6.15 && T < 6.45 ? Math.sin((T - 6.15) / .3 * Math.PI) : 0;
     koy('a-yaka', 0, kar(-260, 0, dus(kap))); gor('a-yaka', r(5.65, 5.8));
-    const A = yum(r(6.4, 6.8)) * (1 - yum(r(8.8, 9.3))), f = Math.sin((T - 6.4) * 20);
+    const A = yum(r(6.4, 6.8)) * (1 - yum(r(8.8, 9.3))), f = Math.sin((T - 6.4) * 12);
     gor('a-yay', A > .5 ? .35 + .65 * Math.abs(f) : 0);
     gor('a-buzlu', r(7, 8.7));
     metin('a-sn', Math.round(12 * r(6.6, 8.9)) + ' sn');
@@ -69,7 +70,7 @@
     /* 3. süz */
     const q = yum(r(10.5, 11.3)), u = yum(r(13.3, 14.1)), uz = r(14.2, 14.7);
     let sx = 560 - 110 * A + f * 78 * A, sy = YER - 70 * A - Math.abs(f) * 34 * A, sr = sars + f * 25 * A;
-    if (q > 0) { sx = kar(kar(560, 481, q), 650, u); sy = kar(kar(YER, 415, q), YER, u); sr = -115 * q * (1 - u) + (q === 1 && u === 0 ? Math.sin(T * 26) * 1.6 : 0); }
+    if (q > 0) { sx = kar(kar(560, 481, q), 650, u); sy = kar(kar(YER, 415, q), YER, u); sr = -115 * q * (1 - u) + (q === 1 && u === 0 ? Math.sin(T * 14) * 1.6 : 0); }
     for (const id of ['a-shaker', 'a-shaker-on']) { koy(id, sx + 260 * dus(uz), sy, sr, 1 + bask * .03, 1 - bask * .04, 200); gor(id, 1 - r(14.35, 14.7)); }
     /* tepe kapağı açılıp yere konur */
     const t3 = yum(r(10, 10.5));
@@ -150,7 +151,7 @@
     /* servis */
     const a = r(9.4, 9.9) * (1 - r(13.9, 14.2)), koyu = yay(r(7.8, 8.3)) * (1 - r(14.35, 14.6));
     [[232, 0], [352, 1.7]].forEach(([x, faz], i) => {
-      const f = Math.sin(w * 19 + faz), g = a * (.5 + .5 * Math.sin(w * 1.6 + i * Math.PI)) ** .6;
+      const f = Math.sin(w * 11 + faz), g = a * (.5 + .5 * Math.sin(w * 1.6 + i * Math.PI)) ** .6;
       koy('b-sh' + i, x + f * 17 * g, YER - 224 - 34 * g - Math.abs(f) * 12 * g, f * 21 * g, Math.max(.01, .42 * koyu), Math.max(.01, .42 * koyu), 80); gor('b-sh' + i, koyu > 0 ? 1 : 0);
     });
     for (let i = 0; i < 4; i++) {
@@ -160,12 +161,13 @@
     }
   }
 
-  const HIKAYE = { atolye: { ciz: atolye, bit: [4.4, 9.6, 14.2, 19] }, bar: { ciz: bar, bit: [4, 9.4, 14, 19.6] } };
+  const HIKAYE = { atolye: { ciz: atolye, ilk: 0, bit: [4.4, 9.6, 14.2, 19] }, bar: { ciz: bar, ilk: .5, bit: [4, 9.4, 14, 19.6] } };
   const liste = [...document.querySelectorAll('[data-hikaye]')].map(e => {
-    const h = { e, ...HIKAYE[e.dataset.hikaye], T: 0, son: -1, sonIl: '', basladi: false, cizim: e.querySelector('.cizim'), cetvel: e.querySelector('.cetvel'), dugme: [...e.querySelectorAll('.cetvel button')], adim: [...e.querySelectorAll('.adim')] };
+    const h = { e, ...HIKAYE[e.dataset.hikaye], T: -1, son: -1, sonIl: '', cetvel: e.querySelector('.cetvel'), dugme: [...e.querySelectorAll('.cetvel button')], adim: [...e.querySelectorAll('.adim')] };
     h.dugme.forEach((b, i) => b.addEventListener('click', () => {
       const r = e.getBoundingClientRect();
-      scrollTo({ top: scrollY + r.top + (r.height - innerHeight) * (i + .4) / h.bit.length });
+      const ust = ustSerit.offsetHeight;
+      scrollTo({ top: scrollY + r.top - ust + (r.height - innerHeight + ust) * (i + .94) / h.bit.length });
     }));
     return h;
   });
@@ -177,28 +179,24 @@
   }
 
   const ustSerit = document.querySelector('.ust');
-  let sonKay = -1, bekleme = 0;
-  window.hikayeler = (w, dt, durgun) => {
-    const ust = ustSerit.offsetHeight;
-    bekleme = Math.abs(scrollY - sonKay) < 1 ? bekleme + dt : 0; sonKay = scrollY;
+  const PAY = .84; /* adımın bu kadarı çizim, kalanı bitmiş hâlin payı */
+  window.hikayeler = (dt, durgun) => {
+    const ust = ustSerit.offsetHeight, vh = innerHeight;
     for (const h of liste) {
-      const r = h.e.getBoundingClientRect(), vh = innerHeight, n = h.bit.length;
-      if (r.top >= vh) { h.T = 0; if (h.son === -1) { h.ciz(0, 0); yaziyi(h, 0); } continue; }
-      if (r.bottom <= 0) { h.T = h.bit[n - 1]; continue; }
-      const i = sinir(Math.floor(-r.top / (r.height - vh) * n), 0, n - 1);
-      /* sahne ekrana tam oturmadan başlamaz. Kişi çizim bütünüyle görünürken az yukarıda durduysa kısa bir beklemeden sonra başlar */
-      if (r.top <= ust + vh * .02) h.basladi = true;
-      else if (r.top > ust + vh * .3) h.basladi = false;
-      else if (bekleme > .8 && h.cizim.getBoundingClientRect().bottom <= vh) h.basladi = true;
-      const hedef = h.basladi ? h.bit[i] : 0;
-      if (durgun) h.T = h.bit[i];
-      else if (h.T < hedef) { const geri = h.bit.findIndex(b => h.T < b); h.T = Math.min(hedef, h.T + dt * (1 + (i - geri) * 1.6)); }
-      else h.T = Math.max(hedef, h.T - dt * (4 + (h.T - hedef) * 1.5));
-      let j = h.bit.findIndex(b => h.T <= b + 1e-6); if (j < 0) j = n - 1;
+      const r = h.e.getBoundingClientRect(), n = h.bit.length, disarida = r.top >= vh || r.bottom <= 0;
+      /* sahne üst şeridin altına oturunca 0, sahneden çıkarken 1 */
+      const p = sinir((ust - r.top) / (r.height - vh + ust), 0, 1) * n, i = Math.min(n - 1, Math.floor(p));
+      const bas = i ? h.bit[i - 1] : h.ilk, hedef = durgun ? h.bit[i] : kar(bas, h.bit[i], ara(p - i, 0, PAY));
+      /* fare tekerleğinin basamaklarını yumuşatır, kaydırma durunca çizim de hemen durur */
+      const fark = hedef - h.T;
+      const T = durgun || disarida || h.T < 0 || Math.abs(fark) < .004 ? hedef : h.T + fark * (1 - Math.exp(-dt * 16));
+      if (T === h.T) continue;
+      h.T = T;
+      let j = h.bit.findIndex(b => T <= b + .03); if (j < 0) j = n - 1;
       yaziyi(h, j);
-      const bas = j ? h.bit[j - 1] : 0, il = ((j + (h.T - bas) / (h.bit[j] - bas)) / n * 100).toFixed(2) + '%';
+      const b0 = j ? h.bit[j - 1] : h.ilk, il = ((j + (T - b0) / (h.bit[j] - b0)) / n * 100).toFixed(2) + '%';
       if (il !== h.sonIl) { h.sonIl = il; h.cetvel.style.setProperty('--il', il); }
-      h.ciz(h.T, durgun ? 0 : w);
+      h.ciz(T, durgun ? 0 : T);
     }
   };
 })();

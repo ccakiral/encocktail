@@ -170,6 +170,7 @@ html:has(#fis-pencere[open]){overflow:hidden;scrollbar-gutter:stable;background:
 .hata{display:block;color:#B00F38;font-size:15px;font-weight:600;margin-top:5px}
 .bos{position:absolute!important;left:-9999px}
 .fis-not{font-size:15px;line-height:1.4}
+.kvkk{margin-top:-10px;font-size:15px;line-height:1.4}.kvkk summary{padding:4px 0;cursor:pointer;list-style:none}.kvkk summary::-webkit-details-marker{display:none}.kvkk p{margin-top:8px;font-size:14.5px;line-height:1.45}.kvkk p:first-of-type{margin-top:4px;padding-top:10px;border-top:2px solid var(--murekkep)}
 #gonder,#fis-tamam .kapat{min-height:58px;border:0;border-radius:6px;background:var(--murekkep);color:var(--lime);font:800 24px/1 var(--dev);transition:transform .16s var(--cik)}
 #gonder:active,#fis-tamam .kapat:active{transform:scale(.98)}
 #gonder[aria-disabled=true]{opacity:.65;cursor:progress}

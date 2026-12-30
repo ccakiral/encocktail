@@ -204,19 +204,19 @@
   const baglar = $$('.ust nav a');
   const bardak = $('.bardak');
   let dolum = 0, sonDolum = -1;
-  function sahneler(t, dt = 0) {
-    window.hikayeler(t, dt, azHareket.matches);
+  function sahneler(dt = 0) {
+    window.hikayeler(dt, azHareket.matches);
     let simdi = 'acilis';
     katlar.forEach(k => { k.top = k.yer - scrollY; if (k.top < innerHeight * .4) simdi = k.id; });
     if (sahneler.son !== simdi) {
       sahneler.son = simdi;
       baglar.forEach(b => { if (b.getAttribute('href') === '#' + simdi) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
     }
-    /* iletişimdeki logo: bütünüyle görününce dolmaya başlar, ekrandan çıkınca boşalır */
-    const r = bardak.getBoundingClientRect();
-    if (r.bottom <= 0 || r.top >= innerHeight) dolum = 0;
-    else if (azHareket.matches) dolum = 4;
-    else if (dolum || r.bottom <= innerHeight) dolum = Math.min(4, dolum + dt * 1.7);
+    /* iletişimdeki logo: yarısı görününce dolmaya başlar, bölüm oturunca dolmuş olur, geri kaydırınca boşalır */
+    const r = bardak.getBoundingClientRect(), basla = scrollY + r.top + r.height / 2 - innerHeight;
+    const bitir = Math.min(document.documentElement.scrollHeight - innerHeight, katlar[3].yer) - 8;
+    const hedef = azHareket.matches ? 4 : 4 * sinir((scrollY - basla) / Math.max(1, bitir - basla), 0, 1);
+    dolum = azHareket.matches || Math.abs(hedef - dolum) < .004 ? hedef : dolum + (hedef - dolum) * (1 - Math.exp(-dt * 16));
     if (dolum !== sonDolum) { sonDolum = dolum; for (let i = 0; i < 4; i++) { const k = sinir(dolum - i, 0, 1); bardak.style.setProperty('--b' + (i + 1), (1 - (1 - k) ** 2).toFixed(3)); } }
   }
 
@@ -236,7 +236,7 @@
   function kare(ms) {
     dongu = requestAnimationFrame(kare);
     const t = ms / 1000, gecen = Math.max(0, t - sonT), dt = Math.min(.05, gecen); sonT = t;
-    sahneler(t, Math.min(.25, gecen));
+    sahneler(Math.min(.25, gecen));
     const hiz = sinir(scrollY - sonKay, -90, 90); sonKay = scrollY;
     birikim += dt;
     let tur = 0;
@@ -257,13 +257,13 @@
   function baslat() {
     cancelAnimationFrame(dongu);
     if (!acik) return;
-    if (azHareket.matches) { sahneler(0); ciz(0); return; }
+    if (azHareket.matches) { sahneler(); ciz(0); return; }
     if (!document.hidden) { sonT = performance.now() / 1000; dongu = requestAnimationFrame(kare); }
   }
   document.addEventListener('visibilitychange', baslat);
   azHareket.addEventListener('change', baslat);
-  addEventListener('scroll', () => { if (acik && azHareket.matches) { sahneler(0); ciz(0); } }, { passive: true });
-  new ResizeObserver(() => { olc(); if (acik && azHareket.matches) { sahneler(0); ciz(0); } }).observe(document.body);
+  addEventListener('scroll', () => { if (acik && azHareket.matches) { sahneler(); ciz(0); } }, { passive: true });
+  new ResizeObserver(() => { olc(); if (acik && azHareket.matches) { sahneler(); ciz(0); } }).observe(document.body);
   addEventListener('resize', olc);
 
   /* ---------- yaş kapısı ---------- */
